@@ -160,6 +160,14 @@ deps update; webpack vulnerabilities audit;
 <li><b>v: 0.4.5 / d: 24.07.26</b> 
 deps update; vulnerabilities check; pnpm update;
 </li>
+<li><b>v: 0.5.0 / d: 05.11.26</b> 
+pnpm update; vulnerabilities check;
+full refactor with static data;
+smooth dark theme animation;
+</li>
+<li><b>v: 0.5.0 / d: 05.11.26
+deps update; vulnerabilities check;
+</li>
 </ul>
 </details>
 <hr>

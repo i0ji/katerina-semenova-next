@@ -1,43 +1,94 @@
 'use client';
 
-import styles from './Slides.module.scss';
-
 import { useState, useEffect } from 'react';
-
-import { NextButton, PrevButton, SlideImage } from 'components/index';
-import Skeleton from 'react-loading-skeleton';
-import Tooltip from '../Tooltip/Tooltip';
-
 import { useKeenSlider } from 'keen-slider/react';
-import { nanoid } from 'nanoid';
+import { useInView } from 'react-intersection-observer';
+import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import 'keen-slider/keen-slider.min.css';
 
+import styles from './Slides.module.scss';
+import {
+  NextButton,
+  PrevButton,
+  SlideImage,
+} from 'components/index';
+import Tooltip from '../Tooltip/Tooltip';
+
 export default function Slides(props) {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isMounted, setIsMounted] = useState(false);
+  const [loadedCount, setLoadedCount] = useState(0);
+  const [allLoaded, setAllLoaded] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
+
+  const { ref: inViewRef, inView } = useInView({
+    triggerOnce: true,
+    threshold: 0.1,
+  });
+
   const [sliderRef, slider] = useKeenSlider({
     loop: true,
     slideChanged(s) {
       setCurrentSlide(s.track.details.rel);
     },
-    created() {
-      setIsMounted(true);
-    },
   });
 
   useEffect(() => {
-    setIsMounted(true);
-  }, []);
+    if (
+      loadedCount === props.slides.length &&
+      props.slides.length > 0
+    ) {
+      setAllLoaded(true);
+    }
+  }, [loadedCount, props.slides]);
 
-  if (!isMounted) return <Skeleton height={400} />;
+  if (!inView) {
+    return (
+      <div
+        ref={inViewRef}
+        style={{ height: 400, background: '#f0f0f0' }}
+      />
+    );
+  }
 
   return (
-    <section className={styles.slides}>
+    <section
+      ref={inViewRef}
+      className={styles.slides}
+      style={{
+        opacity: allLoaded ? 1 : 0,
+        transition: 'opacity 0.6s ease-in-out',
+      }}
+    >
       <div className={styles.slide__wrapper}>
-        <div ref={sliderRef} className={`keen-slider`}>
-          {props.slides.map((slide: SlideModel) => (
+        {!allLoaded && (
+          <div
+            style={{
+              position: 'relative',
+              height: 400,
+              width: '100%',
+            }}
+          >
+            <Skeleton height="100%" width="100%" />
+          </div>
+        )}
+        {/* <div
+          ref={sliderRef}
+          className="keen-slider"
+          style={{
+            visibility: allLoaded ? 'visible' : 'hidden',
+          }}
+        > */}
+        <div
+          ref={sliderRef}
+          className="keen-slider"
+          style={{
+            opacity: allLoaded ? 1 : 0,
+            position: allLoaded ? 'relative' : 'absolute',
+            pointerEvents: allLoaded ? 'auto' : 'none',
+          }}
+        >
+          {props.slides.map((slide) => (
             <div
               key={slide.id}
               className={`keen-slider__slide ${styles.slide}`}
@@ -48,35 +99,44 @@ export default function Slides(props) {
                 width={1900}
                 height={900}
                 className={styles.slide__image}
+                onLoad={() => setLoadedCount((prev) => prev + 1)}
+                isGroupLoaded={allLoaded}
               />
             </div>
           ))}
         </div>
-        {isMounted && (
+
+        {allLoaded && (
           <>
             <div className={styles.controls}>
-              <PrevButton onClick={() => slider?.current?.prev()} />
-              <NextButton onClick={() => slider?.current?.next()} />
+              <PrevButton
+                onClick={() => slider?.current?.prev()}
+              />
+              <NextButton
+                onClick={() => slider?.current?.next()}
+              />
             </div>
 
             <div className={styles.dots}>
-              {props.slides.map((_, idx: number) => (
+              {props.slides.map((_, idx) => (
                 <div
-                  key={nanoid()}
+                  key={idx}
                   className={styles.dots_wrapper}
                   onMouseEnter={() => setHover(idx)}
                   onMouseLeave={() => setHover(null)}
                 >
                   <button
-                    onClick={() => slider?.current?.moveToIdx(idx)}
+                    onClick={() =>
+                      slider?.current?.moveToIdx(idx)
+                    }
                     className={`${styles.dot} ${
                       currentSlide === idx ? styles.active : ''
                     }`}
-                    popoverTarget={'info'}
                   />
-
                   {hover === idx && (
-                    <Tooltip description={`К слайду ${idx + 1}`} />
+                    <Tooltip
+                      description={`К слайду ${idx + 1}`}
+                    />
                   )}
                 </div>
               ))}

@@ -21,6 +21,7 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
+      "assets": ["./src/assets"],
       "public/*": ["./src/public/"],
       "components/*": ["./src/components/*"],
       "services/*": ["./src/services/*"],

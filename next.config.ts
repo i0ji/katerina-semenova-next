@@ -9,7 +9,6 @@ const nextConfig: NextConfig = {
   pageExtensions: ['js', 'jsx', 'mdx', 'ts', 'tsx'],
   basePath: '',
   assetPrefix: '.',
-
   turbopack: {
     resolveAlias: {
       '@': './src',
