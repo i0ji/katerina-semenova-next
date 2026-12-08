@@ -172,6 +172,9 @@ pnpm update; vulnerabilities check;
 full refactor with static data;
 smooth dark theme animation;
 </li>
+<li><b>v: 0.5.0 / d: 08.12.26
+deps update; vulnerabilities check;
+</li>
 </ul>
 </details>
 
